@@ -9,7 +9,13 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from ai_service import InvalidImageError, ModelUnavailableError, classifier, get_gemini_api_key
+from ai_service import (
+    ENABLE_LOCAL_MODEL,
+    InvalidImageError,
+    ModelUnavailableError,
+    classifier,
+    get_gemini_api_key,
+)
 from database import (
     UPLOADS_DIR,
     clear_all_scans,
@@ -33,8 +39,9 @@ def _preload_model() -> None:
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
-    loader_thread = threading.Thread(target=_preload_model, daemon=True)
-    loader_thread.start()
+    if ENABLE_LOCAL_MODEL:
+        loader_thread = threading.Thread(target=_preload_model, daemon=True)
+        loader_thread.start()
     yield
 
 
@@ -62,6 +69,7 @@ def health_check():
     return {
         "status": "ok",
         "model_available": gemini_ready or local_ready,
+        "local_model_enabled": ENABLE_LOCAL_MODEL,
         "local_model_available": local_ready,
         "gemini_configured": gemini_ready,
         "active_engine": "gemini" if gemini_ready else "local",

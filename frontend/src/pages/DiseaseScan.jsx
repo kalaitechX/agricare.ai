@@ -179,7 +179,10 @@ export default function DiseaseScan({ t, health, onScanSaved, onFindShops }) {
               <option value="gemini">
                 Gemini Vision AI (All Crops {health?.gemini_configured ? "✓" : "• Needs Key"})
               </option>
-              <option value="local">Local PlantVillage (38 Classes)</option>
+              <option value="local" disabled={health?.local_model_enabled === false}>
+                Local PlantVillage (38 Classes
+                {health?.local_model_enabled === false ? " • Cloud Disabled" : ""})
+              </option>
             </select>
           </div>
           {!health?.gemini_configured && (

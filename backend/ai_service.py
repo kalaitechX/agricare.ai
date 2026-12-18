@@ -19,6 +19,12 @@ DEFAULT_MODEL_ID = os.getenv(
     "linkanjarad/mobilenet_v2_1.0_224-plant-disease-identification",
 )
 DEFAULT_GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+ENABLE_LOCAL_MODEL = os.getenv("ENABLE_LOCAL_MODEL", "true").strip().lower() in {
+    "1",
+    "true",
+    "yes",
+    "on",
+}
 LOW_CONFIDENCE_THRESHOLD = 0.65
 
 MODEL_LIMITATIONS = [
@@ -79,6 +85,11 @@ class PlantDiseaseClassifier:
         self._id2label: Dict[int, str] = {}
 
     def load_model(self) -> bool:
+        if not ENABLE_LOCAL_MODEL:
+            self.status = "disabled"
+            self.error = "Local PyTorch model disabled (ENABLE_LOCAL_MODEL=false); using Gemini Vision API."
+            return False
+
         with self._lock:
             if self.status == "ready" and self._model is not None:
                 return True
