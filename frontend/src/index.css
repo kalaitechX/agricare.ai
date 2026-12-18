@@ -1,0 +1,35 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-[#f6fbf7] text-slate-800 font-sans;
+  }
+}
+
+@layer utilities {
+  .agri-card {
+    @apply bg-white rounded-2xl border border-emerald-100/80 shadow-card transition-all duration-200;
+  }
+  .agri-card-hover {
+    @apply agri-card hover:shadow-card-hover hover:border-emerald-200;
+  }
+}
+
+/* Subtle custom scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #f0fdf4;
+}
+::-webkit-scrollbar-thumb {
+  background: #bbf7d0;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #86efac;
+}
+
