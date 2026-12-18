@@ -19,7 +19,8 @@ DEFAULT_MODEL_ID = os.getenv(
     "linkanjarad/mobilenet_v2_1.0_224-plant-disease-identification",
 )
 DEFAULT_GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
-ENABLE_LOCAL_MODEL = os.getenv("ENABLE_LOCAL_MODEL", "true").strip().lower() in {
+_default_local_model = "false" if os.getenv("RENDER", "").lower() == "true" else "true"
+ENABLE_LOCAL_MODEL = os.getenv("ENABLE_LOCAL_MODEL", _default_local_model).strip().lower() in {
     "1",
     "true",
     "yes",
