@@ -25,12 +25,10 @@ const TOOL_TABS = [
 export default function FarmerTools({ lang, t }) {
   const [activeTool, setActiveTool] = useState("fertilizer");
 
-  // Fertilizer calculator state
   const [fertCropId, setFertCropId] = useState(FERTILIZER_CROPS[0].id);
   const [area, setArea] = useState(1);
-  const [unit, setUnit] = useState("acre"); // acre | hectare
+  const [unit, setUnit] = useState("acre");
 
-  // Expense calculator state
   const [expenses, setExpenses] = useState({
     seeds: 2500,
     landPrep: 4000,
@@ -52,10 +50,6 @@ export default function FarmerTools({ lang, t }) {
     const targetP = selectedFertCrop.npkPerAcreKg.p * acres;
     const targetK = selectedFertCrop.npkPerAcreKg.k * acres;
 
-    // Standard conversion:
-    // DAP (18-46-0) supplies P2O5 (46%) and 18% N.
-    // Remaining N supplied by Urea (46% N).
-    // K2O supplied by MOP (60% K2O).
     const dapKg = targetP / 0.46;
     const nFromDap = dapKg * 0.18;
     const remainingN = Math.max(0, targetN - nFromDap);
@@ -141,7 +135,7 @@ export default function FarmerTools({ lang, t }) {
 
             <div>
               <label className="block text-xs font-bold text-slate-600 mb-1.5">
-                Field Area
+                {t.tools.fieldArea}
               </label>
               <input
                 type="number"
@@ -155,7 +149,7 @@ export default function FarmerTools({ lang, t }) {
 
             <div>
               <label className="block text-xs font-bold text-slate-600 mb-1.5">
-                Area Unit
+                {t.tools.areaUnit}
               </label>
               <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-emerald-50 border border-emerald-100">
                 <button
@@ -164,7 +158,7 @@ export default function FarmerTools({ lang, t }) {
                     unit === "acre" ? "bg-white text-forest-900 shadow-sm" : "text-slate-600"
                   }`}
                 >
-                  Acres
+                  {t.tools.acres}
                 </button>
                 <button
                   onClick={() => setUnit("hectare")}
@@ -172,7 +166,7 @@ export default function FarmerTools({ lang, t }) {
                     unit === "hectare" ? "bg-white text-forest-900 shadow-sm" : "text-slate-600"
                   }`}
                 >
-                  Hectares
+                  {t.tools.hectares}
                 </button>
               </div>
             </div>
@@ -180,48 +174,55 @@ export default function FarmerTools({ lang, t }) {
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="rounded-2xl bg-emerald-50/70 border border-emerald-200 p-4">
-              <div className="text-xs font-semibold text-forest-700">Urea (46% N)</div>
+              <div className="text-xs font-semibold text-forest-700">
+                {lang === "ta" ? "யூரியா (Urea 46% N)" : "Urea (46% N)"}
+              </div>
               <div className="text-2xl font-extrabold text-forest-950 mt-1">
                 {fertResult.ureaKg} kg
               </div>
               <div className="text-xs text-slate-500 mt-1">
-                ~{(Number(fertResult.ureaKg) / 45).toFixed(1)} bags (45 kg bag)
+                ~{(Number(fertResult.ureaKg) / 45).toFixed(1)} {t.tools.bagsApprox} (45{" "}
+                {t.tools.bagKg})
               </div>
             </div>
             <div className="rounded-2xl bg-emerald-50/70 border border-emerald-200 p-4">
-              <div className="text-xs font-semibold text-forest-700">DAP (18-46-0)</div>
+              <div className="text-xs font-semibold text-forest-700">
+                {lang === "ta" ? "டி.ஏ.பி (DAP 18-46-0)" : "DAP (18-46-0)"}
+              </div>
               <div className="text-2xl font-extrabold text-forest-950 mt-1">
                 {fertResult.dapKg} kg
               </div>
               <div className="text-xs text-slate-500 mt-1">
-                ~{(Number(fertResult.dapKg) / 50).toFixed(1)} bags (50 kg bag)
+                ~{(Number(fertResult.dapKg) / 50).toFixed(1)} {t.tools.bagsApprox} (50{" "}
+                {t.tools.bagKg})
               </div>
             </div>
             <div className="rounded-2xl bg-emerald-50/70 border border-emerald-200 p-4">
-              <div className="text-xs font-semibold text-forest-700">MOP (60% K₂O)</div>
+              <div className="text-xs font-semibold text-forest-700">
+                {lang === "ta" ? "பொட்டாஷ் (MOP 60% K₂O)" : "MOP (60% K₂O)"}
+              </div>
               <div className="text-2xl font-extrabold text-forest-950 mt-1">
                 {fertResult.mopKg} kg
               </div>
               <div className="text-xs text-slate-500 mt-1">
-                ~{(Number(fertResult.mopKg) / 50).toFixed(1)} bags (50 kg bag)
+                ~{(Number(fertResult.mopKg) / 50).toFixed(1)} {t.tools.bagsApprox} (50{" "}
+                {t.tools.bagKg})
               </div>
             </div>
           </div>
 
           <div className="rounded-2xl bg-white border border-emerald-100 p-4 space-y-2 text-xs sm:text-sm text-slate-700">
             <div>
-              <strong>Target Nutrient Equivalent ({fertResult.acres} acres):</strong>{" "}
+              <strong>
+                {t.tools.targetEquivalent} ({fertResult.acres} {t.tools.acres}):
+              </strong>{" "}
               N: {fertResult.targetN} kg • P₂O₅: {fertResult.targetP} kg • K₂O:{" "}
               {fertResult.targetK} kg
             </div>
             <div>
-              <strong>Application Split Guidance:</strong>{" "}
-              {selectedFertCrop.splitAdvice[lang]}
+              <strong>{t.tools.splitGuidance}:</strong> {selectedFertCrop.splitAdvice[lang]}
             </div>
-            <p className="text-xs text-slate-500 pt-1">
-              Note: These are general baseline nutrient estimates. Adjust rates based on
-              your Soil Health Card report and local KVK recommendations.
-            </p>
+            <p className="text-xs text-slate-500 pt-1">{t.tools.soilCardNote}</p>
           </div>
         </section>
       )}
@@ -241,16 +242,20 @@ export default function FarmerTools({ lang, t }) {
               </div>
               <div className="text-xs sm:text-sm text-slate-700 space-y-1.5">
                 <p>
-                  <strong className="text-forest-900">Irrigation Schedule: </strong>
+                  <strong className="text-forest-900">
+                    {t.tools.irrigationSchedule}:{" "}
+                  </strong>
                   {item.frequency[lang]}
                 </p>
                 <p>
-                  <strong className="text-forest-900">Critical Moisture Stages: </strong>
+                  <strong className="text-forest-900">
+                    {t.tools.criticalStages}:{" "}
+                  </strong>
                   {item.criticalStages[lang]}
                 </p>
               </div>
               <div className="rounded-xl bg-emerald-50/70 border border-emerald-100 p-3 text-xs text-forest-900">
-                <strong>Water-Saving Tip: </strong>
+                <strong>{t.tools.waterTip}: </strong>
                 {item.tip[lang]}
               </div>
             </div>
@@ -275,10 +280,18 @@ export default function FarmerTools({ lang, t }) {
                     key={j}
                     className="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs sm:text-sm"
                   >
-                    <span className="font-semibold text-slate-800">{c.name}</span>
+                    <span className="font-semibold text-slate-800">
+                      {c.name[lang] || c.name.en}
+                    </span>
                     <span className="text-slate-600">
-                      Sow: <strong className="text-forest-800">{c.sowing}</strong> •
-                      Harvest: <strong className="text-amber-700">{c.harvest}</strong>
+                      {t.tools.sowLabel}:{" "}
+                      <strong className="text-forest-800">
+                        {c.sowing[lang] || c.sowing.en}
+                      </strong>{" "}
+                      • {t.tools.harvestLabel}:{" "}
+                      <strong className="text-amber-700">
+                        {c.harvest[lang] || c.harvest.en}
+                      </strong>
                     </span>
                   </div>
                 ))}
@@ -293,18 +306,10 @@ export default function FarmerTools({ lang, t }) {
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-7 agri-card p-5 sm:p-6 space-y-4">
             <h3 className="font-bold text-base text-forest-950">
-              Season Input Costs (₹ / Currency Units)
+              {t.tools.seasonCostsTitle}
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              {[
-                ["seeds", "Seeds / Seedlings"],
-                ["landPrep", "Land Preparation / Ploughing"],
-                ["fertilizer", "Fertilizers & Compost"],
-                ["protection", "Pest & Disease Care"],
-                ["irrigation", "Irrigation / Electricity"],
-                ["labor", "Field Labor & Weeding"],
-                ["harvest", "Harvest & Transport"],
-              ].map(([key, label]) => (
+              {Object.entries(t.tools.costLabels).map(([key, label]) => (
                 <div key={key}>
                   <label className="block text-xs font-semibold text-slate-600 mb-1">
                     {label}
@@ -328,7 +333,7 @@ export default function FarmerTools({ lang, t }) {
             <div className="pt-3 border-t border-emerald-100 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
                 <label className="block text-xs font-semibold text-slate-600 mb-1">
-                  Expected Harvest Yield (kg)
+                  {t.tools.expectedYield}
                 </label>
                 <input
                   type="number"
@@ -342,7 +347,7 @@ export default function FarmerTools({ lang, t }) {
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-600 mb-1">
-                  Expected Market Price (per kg)
+                  {t.tools.expectedPrice}
                 </label>
                 <input
                   type="number"
@@ -361,24 +366,24 @@ export default function FarmerTools({ lang, t }) {
           <div className="lg:col-span-5 agri-card p-5 sm:p-6 flex flex-col justify-between bg-gradient-to-br from-white to-emerald-50/60 space-y-4">
             <div className="space-y-4">
               <h3 className="font-bold text-base text-forest-950">
-                Estimated Financial Summary
+                {t.tools.financialSummary}
               </h3>
 
               <div className="rounded-2xl bg-white border border-emerald-100 p-4 space-y-2.5 text-sm">
                 <div className="flex justify-between">
-                  <span className="text-slate-600">Total Cultivation Cost</span>
+                  <span className="text-slate-600">{t.tools.totalCost}</span>
                   <span className="font-bold text-slate-900">
                     ₹{financeSummary.totalCost.toLocaleString()}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-600">Estimated Gross Revenue</span>
+                  <span className="text-slate-600">{t.tools.grossRevenue}</span>
                   <span className="font-bold text-forest-800">
                     ₹{financeSummary.revenue.toLocaleString()}
                   </span>
                 </div>
                 <div className="pt-2.5 border-t border-emerald-100 flex justify-between items-baseline">
-                  <span className="font-bold text-forest-950">Estimated Net Profit</span>
+                  <span className="font-bold text-forest-950">{t.tools.netProfit}</span>
                   <span
                     className={`text-2xl font-extrabold ${
                       financeSummary.netProfit >= 0 ? "text-emerald-700" : "text-rose-700"
@@ -391,13 +396,13 @@ export default function FarmerTools({ lang, t }) {
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="rounded-xl bg-white border border-emerald-100 p-3.5">
-                  <div className="text-xs text-slate-500">Return on Cost (ROI)</div>
+                  <div className="text-xs text-slate-500">{t.tools.roi}</div>
                   <div className="text-lg font-extrabold text-forest-900 mt-0.5">
                     {financeSummary.roi.toFixed(1)}%
                   </div>
                 </div>
                 <div className="rounded-xl bg-white border border-emerald-100 p-3.5">
-                  <div className="text-xs text-slate-500">Break-even Price</div>
+                  <div className="text-xs text-slate-500">{t.tools.breakEven}</div>
                   <div className="text-lg font-extrabold text-forest-900 mt-0.5">
                     ₹{financeSummary.breakEven.toFixed(2)} / kg
                   </div>
@@ -405,10 +410,7 @@ export default function FarmerTools({ lang, t }) {
               </div>
             </div>
 
-            <p className="text-xs text-slate-500">
-              Adjust any cost or market price on the left to test best-case and
-              conservative harvest scenarios before planting.
-            </p>
+            <p className="text-xs text-slate-500">{t.tools.scenarioNote}</p>
           </div>
         </section>
       )}
@@ -430,4 +432,3 @@ export default function FarmerTools({ lang, t }) {
     </div>
   );
 }
-

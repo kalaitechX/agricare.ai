@@ -1,6 +1,13 @@
 import re
 from typing import Any, Dict, List, Tuple
 
+from disease_knowledge_ta import (
+    CROP_DISPLAY_NAMES_TA,
+    DISEASE_TRANSLATIONS_TA,
+    HEALTHY_TA,
+    TREATMENT_DISCLAIMER_TA,
+)
+
 TREATMENT_DISCLAIMER = (
     "Important: Verify chemical selection, local registration, mixing ratios, and exact "
     "dosage with your local Agricultural Extension Officer (KVK/State Agriculture Department) "
@@ -850,11 +857,32 @@ def parse_raw_label(raw_label: str) -> Tuple[str, str, bool]:
     return crop_key, disease_key, is_healthy
 
 
-def get_disease_details(raw_label: str) -> Dict[str, Any]:
+def get_disclaimer(lang: str = "en") -> str:
+    return TREATMENT_DISCLAIMER_TA if lang == "ta" else TREATMENT_DISCLAIMER
+
+
+def get_disease_details(raw_label: str, lang: str = "en") -> Dict[str, Any]:
     crop_key, disease_key, is_healthy = parse_raw_label(raw_label)
-    crop_display = CROP_DISPLAY_NAMES.get(crop_key, raw_label.split("___")[0].replace("_", " ").title())
+    if lang == "ta":
+        crop_display = CROP_DISPLAY_NAMES_TA.get(
+            crop_key,
+            CROP_DISPLAY_NAMES.get(crop_key, raw_label.split("___")[0].replace("_", " ").title()),
+        )
+    else:
+        crop_display = CROP_DISPLAY_NAMES.get(
+            crop_key, raw_label.split("___")[0].replace("_", " ").title()
+        )
 
     if is_healthy:
+        if lang == "ta":
+            return {
+                "id": f"{crop_key}|healthy",
+                "crop": crop_display,
+                "status": "healthy",
+                "active_ingredients": [],
+                **HEALTHY_TA,
+                "disclaimer": TREATMENT_DISCLAIMER_TA,
+            }
         return {
             "id": f"{crop_key}|healthy",
             "crop": crop_display,
@@ -885,11 +913,18 @@ def get_disease_details(raw_label: str) -> Dict[str, Any]:
     lookup_key = f"{crop_key}|{disease_key}"
     entry = DISEASE_DATABASE.get(lookup_key)
     if entry:
-        return {
+        base = {
             "id": lookup_key,
             **entry,
             "disclaimer": TREATMENT_DISCLAIMER,
         }
+        if lang == "ta" and lookup_key in DISEASE_TRANSLATIONS_TA:
+            return {
+                **base,
+                **DISEASE_TRANSLATIONS_TA[lookup_key],
+                "disclaimer": TREATMENT_DISCLAIMER_TA,
+            }
+        return base
 
     # Honest fallback if a custom model outputs an unmapped label
     pretty_disease = disease_key.replace("_", " ").title() if disease_key else raw_label
@@ -914,13 +949,20 @@ def get_disease_details(raw_label: str) -> Dict[str, Any]:
         "safety_precautions": [
             "Do not apply unverified chemicals without expert confirmation.",
         ],
-        "disclaimer": TREATMENT_DISCLAIMER,
+        "disclaimer": get_disclaimer(lang),
     }
 
 
-def list_all_diseases() -> List[Dict[str, Any]]:
+def list_all_diseases(lang: str = "en") -> List[Dict[str, Any]]:
     items = []
     for key, data in DISEASE_DATABASE.items():
-        items.append({"id": key, **data, "disclaimer": TREATMENT_DISCLAIMER})
+        base = {"id": key, **data, "disclaimer": TREATMENT_DISCLAIMER}
+        if lang == "ta" and key in DISEASE_TRANSLATIONS_TA:
+            base = {
+                **base,
+                **DISEASE_TRANSLATIONS_TA[key],
+                "disclaimer": TREATMENT_DISCLAIMER_TA,
+            }
+        items.append(base)
     items.sort(key=lambda x: (x["crop"], x["disease_name"]))
     return items

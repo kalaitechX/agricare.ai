@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from "react";
 import {
-  BookOpen,
   CheckCircle2,
   Clock,
   Lightbulb,
@@ -21,13 +20,14 @@ export default function KnowledgeHub({ lang, t }) {
       if (selectedCategory !== "ALL" && art.categoryId !== selectedCategory) return false;
       if (!q) return true;
       const cat = KNOWLEDGE_CATEGORIES.find((c) => c.id === art.categoryId);
+      const stepsList = [...(art.steps.en || []), ...(art.steps.ta || [])];
       return (
         art.title.en.toLowerCase().includes(q) ||
         art.title.ta.toLowerCase().includes(q) ||
         art.summary.en.toLowerCase().includes(q) ||
         art.summary.ta.toLowerCase().includes(q) ||
         (cat && (cat.en.toLowerCase().includes(q) || cat.ta.toLowerCase().includes(q))) ||
-        art.steps.some((s) => s.toLowerCase().includes(q))
+        stepsList.some((s) => s.toLowerCase().includes(q))
       );
     });
   }, [selectedCategory, query]);
@@ -90,55 +90,64 @@ export default function KnowledgeHub({ lang, t }) {
       {/* Articles Grid */}
       {filtered.length === 0 ? (
         <div className="agri-card p-10 text-center text-sm text-slate-500">
-          No articles matched your search. Try clearing the search box or choosing All Categories.
+          {t.knowledge.noMatches}
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-          {filtered.map((art) => (
-            <article
-              key={art.id}
-              onClick={() => setActiveArticle(art)}
-              className="agri-card-hover overflow-hidden flex flex-col cursor-pointer group"
-            >
-              <div className="relative h-44 bg-gradient-to-br from-forest-800 to-emerald-600 overflow-hidden">
-                <img
-                  src={art.image}
-                  alt={art.title[lang]}
-                  loading="lazy"
-                  onError={(e) => {
-                    e.currentTarget.style.display = "none";
-                  }}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-forest-950/70 via-transparent to-transparent" />
-                <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/90 backdrop-blur-sm text-forest-900 text-[11px] font-bold shadow-sm">
-                  {getCategoryLabel(art.categoryId)}
-                </span>
-                <span className="absolute bottom-3 right-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-forest-950/75 text-emerald-100 text-[11px] font-medium">
-                  <Clock className="w-3 h-3" />
-                  {art.readTime}
-                </span>
-              </div>
-
-              <div className="p-5 flex-1 flex flex-col justify-between space-y-3">
-                <div>
-                  <h3 className="font-bold text-base text-forest-950 group-hover:text-forest-700 transition-colors">
-                    {art.title[lang]}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-slate-600 mt-1.5 line-clamp-3 leading-relaxed">
-                    {art.summary[lang]}
-                  </p>
-                </div>
-
-                <div className="pt-2 border-t border-emerald-100 flex items-center justify-between text-xs font-bold text-forest-700">
-                  <span>{art.steps.length} field steps</span>
-                  <span className="group-hover:translate-x-1 transition-transform">
-                    Read Guide →
+          {filtered.map((art) => {
+            const steps = art.steps[lang] || art.steps.en || [];
+            const readLabel =
+              typeof art.readTime === "string"
+                ? art.readTime
+                : art.readTime[lang] || art.readTime.en;
+            return (
+              <article
+                key={art.id}
+                onClick={() => setActiveArticle(art)}
+                className="agri-card-hover overflow-hidden flex flex-col cursor-pointer group"
+              >
+                <div className="relative h-44 bg-gradient-to-br from-forest-800 to-emerald-600 overflow-hidden">
+                  <img
+                    src={art.image}
+                    alt={art.title[lang]}
+                    loading="lazy"
+                    onError={(e) => {
+                      e.currentTarget.style.display = "none";
+                    }}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-forest-950/70 via-transparent to-transparent" />
+                  <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/90 backdrop-blur-sm text-forest-900 text-[11px] font-bold shadow-sm">
+                    {getCategoryLabel(art.categoryId)}
+                  </span>
+                  <span className="absolute bottom-3 right-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-forest-950/75 text-emerald-100 text-[11px] font-medium">
+                    <Clock className="w-3 h-3" />
+                    {readLabel}
                   </span>
                 </div>
-              </div>
-            </article>
-          ))}
+
+                <div className="p-5 flex-1 flex flex-col justify-between space-y-3">
+                  <div>
+                    <h3 className="font-bold text-base text-forest-950 group-hover:text-forest-700 transition-colors">
+                      {art.title[lang]}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-slate-600 mt-1.5 line-clamp-3 leading-relaxed">
+                      {art.summary[lang]}
+                    </p>
+                  </div>
+
+                  <div className="pt-2 border-t border-emerald-100 flex items-center justify-between text-xs font-bold text-forest-700">
+                    <span>
+                      {steps.length} {t.knowledge.fieldStepsLabel}
+                    </span>
+                    <span className="group-hover:translate-x-1 transition-transform">
+                      {t.knowledge.readGuide}
+                    </span>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
         </div>
       )}
 
@@ -190,14 +199,16 @@ export default function KnowledgeHub({ lang, t }) {
                   <span>{t.knowledge.practicalSteps}</span>
                 </div>
                 <ol className="space-y-2.5">
-                  {activeArticle.steps.map((step, i) => (
-                    <li key={i} className="flex items-start gap-3 text-sm text-slate-700">
-                      <span className="w-6 h-6 rounded-full bg-forest-700 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
-                        {i + 1}
-                      </span>
-                      <span className="leading-relaxed">{step}</span>
-                    </li>
-                  ))}
+                  {(activeArticle.steps[lang] || activeArticle.steps.en || []).map(
+                    (step, i) => (
+                      <li key={i} className="flex items-start gap-3 text-sm text-slate-700">
+                        <span className="w-6 h-6 rounded-full bg-forest-700 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                          {i + 1}
+                        </span>
+                        <span className="leading-relaxed">{step}</span>
+                      </li>
+                    )
+                  )}
                 </ol>
               </div>
 
@@ -207,12 +218,14 @@ export default function KnowledgeHub({ lang, t }) {
                   <span>{t.knowledge.keyTips}</span>
                 </div>
                 <ul className="space-y-2">
-                  {activeArticle.tips.map((tip, i) => (
-                    <li key={i} className="flex items-start gap-2 text-sm text-amber-950/90">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
-                      <span>{tip}</span>
-                    </li>
-                  ))}
+                  {(activeArticle.tips[lang] || activeArticle.tips.en || []).map(
+                    (tip, i) => (
+                      <li key={i} className="flex items-start gap-2 text-sm text-amber-950/90">
+                        <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
+                        <span>{tip}</span>
+                      </li>
+                    )
+                  )}
                 </ul>
               </div>
 
@@ -231,4 +244,3 @@ export default function KnowledgeHub({ lang, t }) {
     </div>
   );
 }
-

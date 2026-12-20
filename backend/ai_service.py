@@ -9,7 +9,12 @@ from dotenv import load_dotenv
 from PIL import Image, UnidentifiedImageError
 from pydantic import BaseModel, Field
 
-from disease_knowledge import TREATMENT_DISCLAIMER, get_disease_details, parse_raw_label
+from disease_knowledge import (
+    TREATMENT_DISCLAIMER,
+    get_disclaimer,
+    get_disease_details,
+    parse_raw_label,
+)
 
 ENV_PATH = Path(__file__).resolve().parent / ".env"
 load_dotenv(dotenv_path=ENV_PATH)
@@ -34,6 +39,14 @@ MODEL_LIMITATIONS = [
     "Heavy shadows, blurry leaves, or overlapping foliage reduce accuracy; capture a clear close-up in bright natural light.",
     "Visual symptoms of nutrient deficiencies, drought stress, or pesticide burn can resemble pathogen spots; verify with a local agricultural specialist (KVK) before applying chemicals.",
     "Predictions below 65% confidence are flagged as low-confidence and display alternative possibilities.",
+]
+
+MODEL_LIMITATIONS_TA = [
+    "உள்ளூர் மாடல் PlantVillage தரவுத்தளத்தில் (14 பயிர்களில் 38 வகைகள்: ஆப்பிள், தக்காளி, உருளைக்கிழங்கு, மக்காச்சோளம், திராட்சை, குடைமிளகாய், ஆரஞ்சு போன்றவை) பயிற்சி அளிக்கப்பட்டது.",
+    "நெல், வாழை, தென்னை, கரும்பு போன்ற பயிர்களைத் துல்லியமாகக் கண்டறிய ஜெமினி AI (GEMINI_API_KEY) தேவை.",
+    "அதிக நிழல், மங்கலான படம் அல்லது பல இலைகள் ஒன்றோடொன்று மறைந்திருந்தால் துல்லியம் குறையலாம்—நல்ல பகல் வெளிச்சத்தில் தெளிவான படம் எடுக்கவும்.",
+    "சத்துக் குறைபாடு அல்லது வறட்சி அறிகுறிகள் நோய் புள்ளிகள் போலத் தோன்றலாம்—மருந்து அடிக்கும் முன் உள்ளூர் வேளாண் அலுவலரிடம் (KVK) உறுதிப்படுத்தவும்.",
+    "65%-க்கும் குறைவான நம்பகத்தன்மை உள்ள முடிவுகள் மாற்று வாய்ப்புகளுடன் எச்சரிக்கையாகக் காட்டப்படும்.",
 ]
 
 
@@ -127,13 +140,13 @@ class PlantDiseaseClassifier:
                 self.error = f"Failed to load local model '{self.model_id}': {exc}."
                 return False
 
-    def get_model_info(self) -> Dict[str, Any]:
+    def get_model_info(self, lang: str = "en") -> Dict[str, Any]:
         gemini_ready = bool(get_gemini_api_key())
         supported_classes: List[Dict[str, str]] = []
         crops = set()
         for idx in sorted(self._id2label.keys()):
             raw_label = self._id2label[idx]
-            details = get_disease_details(raw_label)
+            details = get_disease_details(raw_label, lang=lang)
             crops.add(details["crop"])
             supported_classes.append(
                 {
@@ -157,7 +170,7 @@ class PlantDiseaseClassifier:
             "supported_crops": sorted(crops),
             "supported_classes": supported_classes,
             "supported_class_count": len(supported_classes),
-            "limitations": MODEL_LIMITATIONS,
+            "limitations": MODEL_LIMITATIONS_TA if lang == "ta" else MODEL_LIMITATIONS,
         }
 
     def _validate_image(self, image_bytes: bytes) -> Image.Image:
@@ -170,7 +183,7 @@ class PlantDiseaseClassifier:
             raise InvalidImageError("Image resolution is too small (minimum 32x32 pixels).")
         return image
 
-    def predict_with_gemini(self, image_bytes: bytes) -> Dict[str, Any]:
+    def predict_with_gemini(self, image_bytes: bytes, lang: str = "en") -> Dict[str, Any]:
         api_key = get_gemini_api_key()
         if not api_key:
             raise ModelUnavailableError(
@@ -187,6 +200,16 @@ class PlantDiseaseClassifier:
                 f"google-genai package is not installed in this environment: {exc}"
             )
 
+        language_instruction = (
+            "7. IMPORTANT LANGUAGE REQUIREMENT: Write crop, disease_name, cause, symptoms, "
+            "organic_treatment, recommended_treatment, prevention, safety_precautions, and "
+            "alternative crop/disease_name fields in simple, farmer-friendly TAMIL (தமிழ்). "
+            "For active_ingredients, format each item as 'English Ingredient (தமிழ் பெயர்)' so "
+            "agricultural shopkeepers can easily identify the chemical. Keep status strictly 'healthy' or 'diseased'."
+            if lang == "ta"
+            else "7. Write all text fields in clear, simple farmer-friendly English. Keep status strictly 'healthy' or 'diseased'."
+        )
+
         prompt = (
             "You are an expert agricultural plant pathologist helping a farmer. "
             "Analyze the provided image carefully and honestly.\n"
@@ -198,7 +221,8 @@ class PlantDiseaseClassifier:
             "4. Never invent commercial pesticide brand names or chemical dosages. "
             "Only list standard, scientifically documented active ingredients where appropriate.\n"
             "5. Provide practical, farmer-friendly symptoms, organic treatments, IPM recommendations, prevention, and safety precautions.\n"
-            "6. Provide up to 3 alternative possibilities in alternatives."
+            "6. Provide up to 3 alternative possibilities in alternatives.\n"
+            f"{language_instruction}"
         )
 
         candidate_models = list(
@@ -287,7 +311,7 @@ class PlantDiseaseClassifier:
             "active_ingredients": parsed.get("active_ingredients") or [],
             "prevention": parsed.get("prevention") or [],
             "safety_precautions": parsed.get("safety_precautions") or [],
-            "disclaimer": TREATMENT_DISCLAIMER,
+            "disclaimer": get_disclaimer(lang),
         }
 
         return {
@@ -306,7 +330,7 @@ class PlantDiseaseClassifier:
             "alternatives": alternatives,
         }
 
-    def predict_local(self, image_bytes: bytes) -> Dict[str, Any]:
+    def predict_local(self, image_bytes: bytes, lang: str = "en") -> Dict[str, Any]:
         if self.status != "ready":
             loaded = self.load_model()
             if not loaded:
@@ -329,7 +353,7 @@ class PlantDiseaseClassifier:
             score = float(score_tensor.item())
             raw_label = self._id2label.get(idx, f"Class_{idx}")
             _, _, is_healthy = parse_raw_label(raw_label)
-            details = get_disease_details(raw_label)
+            details = get_disease_details(raw_label, lang=lang)
             predictions.append(
                 {
                     "raw_label": raw_label,
@@ -373,15 +397,17 @@ class PlantDiseaseClassifier:
             "alternatives": alternatives,
         }
 
-    def predict(self, image_bytes: bytes, engine: str = "auto") -> Dict[str, Any]:
+    def predict(
+        self, image_bytes: bytes, engine: str = "auto", lang: str = "en"
+    ) -> Dict[str, Any]:
         chosen = (engine or "auto").lower()
         if chosen == "gemini":
-            return self.predict_with_gemini(image_bytes)
+            return self.predict_with_gemini(image_bytes, lang=lang)
         if chosen == "local":
-            return self.predict_local(image_bytes)
+            return self.predict_local(image_bytes, lang=lang)
         if get_gemini_api_key():
-            return self.predict_with_gemini(image_bytes)
-        return self.predict_local(image_bytes)
+            return self.predict_with_gemini(image_bytes, lang=lang)
+        return self.predict_local(image_bytes, lang=lang)
 
 
 classifier = PlantDiseaseClassifier()

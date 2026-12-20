@@ -156,36 +156,96 @@ export const CROP_CALENDAR = [
   {
     season: { en: "Kharif / Kuruvai (Jun – Sep)", ta: "கரீப் / குறுவை (ஜூன் – செப்)" },
     crops: [
-      { name: "Short-duration Rice (105–115d)", sowing: "June – July", harvest: "Sep – Oct" },
-      { name: "Corn (Maize)", sowing: "June – July", harvest: "Sep – Oct" },
-      { name: "Soybean / Blackgram / Greengram", sowing: "June – July", harvest: "Aug – Sep" },
-      { name: "Okra, Brinjal & Gourds", sowing: "June – Aug", harvest: "Aug – Nov" },
+      {
+        name: { en: "Short-duration Rice (105–115d)", ta: "குறுகிய கால நெல் (105–115 நாள்)" },
+        sowing: { en: "June – July", ta: "ஜூன் – ஜூலை" },
+        harvest: { en: "Sep – Oct", ta: "செப் – அக்" },
+      },
+      {
+        name: { en: "Corn (Maize)", ta: "மக்காச்சோளம்" },
+        sowing: { en: "June – July", ta: "ஜூன் – ஜூலை" },
+        harvest: { en: "Sep – Oct", ta: "செப் – அக்" },
+      },
+      {
+        name: { en: "Soybean / Blackgram / Greengram", ta: "உளுந்து / பாசிப்பயறு / சோயா" },
+        sowing: { en: "June – July", ta: "ஜூன் – ஜூலை" },
+        harvest: { en: "Aug – Sep", ta: "ஆக – செப்" },
+      },
+      {
+        name: { en: "Okra, Brinjal & Gourds", ta: "வெண்டை, கத்திரி & கொடி காய்கறிகள்" },
+        sowing: { en: "June – Aug", ta: "ஜூன் – ஆக" },
+        harvest: { en: "Aug – Nov", ta: "ஆக – நவ" },
+      },
     ],
   },
   {
     season: { en: "Rabi / Samba (Aug – Jan)", ta: "ரபி / சம்பா (ஆக – ஜன)" },
     crops: [
-      { name: "Medium/Long Rice (135–150d)", sowing: "Aug – Sep", harvest: "Dec – Jan" },
-      { name: "Tomato & Bell Pepper / Chilli", sowing: "Sep – Oct", harvest: "Dec – Mar" },
-      { name: "Potato (Cool season plains/hills)", sowing: "Oct – Nov", harvest: "Jan – Feb" },
-      { name: "Chickpea / Mustard", sowing: "Oct – Nov", harvest: "Feb – Mar" },
+      {
+        name: { en: "Medium/Long Rice (135–150d)", ta: "சம்பா நெல் (135–150 நாள்)" },
+        sowing: { en: "Aug – Sep", ta: "ஆக – செப்" },
+        harvest: { en: "Dec – Jan", ta: "டிச – ஜன" },
+      },
+      {
+        name: { en: "Tomato & Bell Pepper / Chilli", ta: "தக்காளி & மிளகாய்" },
+        sowing: { en: "Sep – Oct", ta: "செப் – அக்" },
+        harvest: { en: "Dec – Mar", ta: "டிச – மார்" },
+      },
+      {
+        name: { en: "Potato (Cool season plains/hills)", ta: "உருளைக்கிழங்கு" },
+        sowing: { en: "Oct – Nov", ta: "அக் – நவ" },
+        harvest: { en: "Jan – Feb", ta: "ஜன – பிப்" },
+      },
+      {
+        name: { en: "Chickpea / Mustard", ta: "கொண்டைக்கடலை / கடுகு" },
+        sowing: { en: "Oct – Nov", ta: "அக் – நவ" },
+        harvest: { en: "Feb – Mar", ta: "பிப் – மார்" },
+      },
     ],
   },
   {
     season: { en: "Zaid / Navarai / Summer (Jan – May)", ta: "கோடை / நவரை (ஜன – மே)" },
     crops: [
-      { name: "Summer Pulses (Blackgram / Greengram)", sowing: "Feb – Mar", harvest: "Apr – May" },
-      { name: "Sesame (Gingelly)", sowing: "Feb – Mar", harvest: "May" },
-      { name: "Watermelon, Muskmelon & Squash", sowing: "Jan – Feb", harvest: "Apr – May" },
-      { name: "Irrigated Corn / Fodder Sorghum", sowing: "Feb – Mar", harvest: "May" },
+      {
+        name: { en: "Summer Pulses (Blackgram / Greengram)", ta: "கோடைப் பயறு வகைகள்" },
+        sowing: { en: "Feb – Mar", ta: "பிப் – மார்" },
+        harvest: { en: "Apr – May", ta: "ஏப் – மே" },
+      },
+      {
+        name: { en: "Sesame (Gingelly)", ta: "எள்" },
+        sowing: { en: "Feb – Mar", ta: "பிப் – மார்" },
+        harvest: { en: "May", ta: "மே" },
+      },
+      {
+        name: { en: "Watermelon, Muskmelon & Squash", ta: "தர்பூசணி, முலாம்பழம் & பூசணி" },
+        sowing: { en: "Jan – Feb", ta: "ஜன – பிப்" },
+        harvest: { en: "Apr – May", ta: "ஏப் – மே" },
+      },
+      {
+        name: { en: "Irrigated Corn / Fodder Sorghum", ta: "இறவை மக்காச்சோளம் / தீவனச் சோளம்" },
+        sowing: { en: "Feb – Mar", ta: "பிப் – மார்" },
+        harvest: { en: "May", ta: "மே" },
+      },
     ],
   },
   {
     season: { en: "Annual / Perennial Planting", ta: "ஆண்டு / பல்லாண்டு பயிர்கள்" },
     crops: [
-      { name: "Sugarcane (Main & Special seasons)", sowing: "Dec – Mar / Jul", harvest: "11 – 12 months" },
-      { name: "Banana (Tissue Culture)", sowing: "Jun – Sep / Feb", harvest: "11 – 13 months" },
-      { name: "Coconut Saplings", sowing: "Monsoon onset (Jun–Nov)", harvest: "Bearing from Yr 4–5" },
+      {
+        name: { en: "Sugarcane (Main & Special seasons)", ta: "கரும்பு (முக்கிய & சிறப்புப் பட்டம்)" },
+        sowing: { en: "Dec – Mar / Jul", ta: "டிச – மார் / ஜூலை" },
+        harvest: { en: "11 – 12 months", ta: "11 – 12 மாதங்கள்" },
+      },
+      {
+        name: { en: "Banana (Tissue Culture)", ta: "திசு வளர்ப்பு வாழை" },
+        sowing: { en: "Jun – Sep / Feb", ta: "ஜூன் – செப் / பிப்" },
+        harvest: { en: "11 – 13 months", ta: "11 – 13 மாதங்கள்" },
+      },
+      {
+        name: { en: "Coconut Saplings", ta: "தென்னங்கன்று நடவு" },
+        sowing: { en: "Monsoon onset (Jun–Nov)", ta: "பருவமழை (ஜூன்–நவ)" },
+        harvest: { en: "Bearing from Yr 4–5", ta: "4–5 ஆண்டில் பலன்" },
+      },
     ],
   },
 ];
@@ -220,4 +280,3 @@ export const SOIL_HEALTH_TIPS = [
     },
   },
 ];
-

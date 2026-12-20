@@ -26,7 +26,7 @@ export default function DiseaseDetailSections({ details, t, onFindShops }) {
               <div className="w-8 h-8 rounded-xl bg-forest-700 text-white flex items-center justify-center shrink-0">
                 <Pill className="w-4 h-4" />
               </div>
-              <span>Recommended Medicines &amp; Active Ingredients to Use</span>
+              <span>{t.scan.medicinesCardTitle}</span>
             </div>
 
             {onFindShops && (
@@ -41,7 +41,7 @@ export default function DiseaseDetailSections({ details, t, onFindShops }) {
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs font-bold shadow-sm transition-colors"
               >
                 <MapPin className="w-3.5 h-3.5" />
-                <span>Find Nearby Agri Shops</span>
+                <span>{t.scan.findNearbyShopsBtn}</span>
               </button>
             )}
           </div>
@@ -60,13 +60,11 @@ export default function DiseaseDetailSections({ details, t, onFindShops }) {
             </div>
           ) : (
             <p className="text-xs sm:text-sm text-slate-700">
-              No synthetic chemical cure is recommended for this condition—follow the organic and field sanitation steps below.
+              {t.scan.noChemicalCureNote}
             </p>
           )}
 
-          <p className="text-[11px] text-slate-600">
-            Ask a licensed local agricultural input dealer or KVK officer for registered formulations containing these active ingredients and follow the exact label dosage.
-          </p>
+          <p className="text-[11px] text-slate-600">{t.scan.dealerNote}</p>
         </div>
       )}
 
@@ -77,7 +75,9 @@ export default function DiseaseDetailSections({ details, t, onFindShops }) {
           <span>{t.scan.symptomsTitle}</span>
         </div>
         <p className="text-sm text-slate-700 mb-3 leading-relaxed">
-          <span className="font-semibold text-forest-900">Cause: </span>
+          <span className="font-semibold text-forest-900">
+            {t.scan.causeLabel}:{" "}
+          </span>
           {details.cause}
         </p>
         <ul className="space-y-1.5">

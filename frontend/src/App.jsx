@@ -103,6 +103,7 @@ export default function App() {
 
       {activeTab === "scan" && (
         <DiseaseScan
+          lang={lang}
           t={t}
           health={health}
           onFindShops={handleFindShopsForMedicine}
@@ -114,7 +115,7 @@ export default function App() {
       )}
 
       {activeTab === "treatments" && (
-        <TreatmentGuide t={t} onFindShops={handleFindShopsForMedicine} />
+        <TreatmentGuide lang={lang} t={t} onFindShops={handleFindShopsForMedicine} />
       )}
 
       {activeTab === "shops" && (
@@ -131,6 +132,7 @@ export default function App() {
 
       {activeTab === "history" && (
         <HistoryPage
+          lang={lang}
           t={t}
           initialReportId={openReportId}
           onClearInitialReport={() => setOpenReportId(null)}

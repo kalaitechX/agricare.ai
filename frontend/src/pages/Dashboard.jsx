@@ -161,7 +161,7 @@ export default function Dashboard({
           <div className="hidden xl:flex flex-col items-end gap-2 shrink-0">
             <div className="rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 p-4 w-64">
               <div className="text-xs font-semibold uppercase tracking-wider text-emerald-200">
-                AI Vision Engine
+                {t.dashboard.aiVisionEngine}
               </div>
               <div className="mt-1 font-bold text-base text-white">
                 {health?.model_available
@@ -174,8 +174,8 @@ export default function Dashboard({
               </div>
               <div className="mt-1 text-xs text-emerald-100/80">
                 {health?.gemini_configured
-                  ? "Gemini Vision AI • Multi-Crop Field Care"
-                  : "MobileNetV2 • 38 PlantVillage Classes"}
+                  ? t.dashboard.geminiTagline
+                  : t.dashboard.localTagline}
               </div>
             </div>
           </div>
@@ -195,7 +195,7 @@ export default function Dashboard({
               className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-forest-700 hover:text-forest-900"
             >
               <RefreshCw className="w-3 h-3" />
-              <span>SQLite Live Count</span>
+              <span>{t.dashboard.sqliteLiveCount}</span>
             </button>
           </div>
           <div className="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center justify-center">
@@ -235,7 +235,7 @@ export default function Dashboard({
             </p>
             <p className="text-3xl font-extrabold text-amber-700 mt-1.5">{diseasedCount}</p>
             <p className="mt-2 text-xs text-slate-500">
-              {diseasedCount > 0 ? "Review treatment guides" : "No disease detections"}
+              {diseasedCount > 0 ? t.dashboard.reviewTreatments : t.dashboard.noDiseasesFound}
             </p>
           </div>
           <div className="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-100 flex items-center justify-center">
@@ -259,8 +259,8 @@ export default function Dashboard({
                 </h3>
                 <p className="text-xs text-slate-500">
                   {weather?.provider
-                    ? `Live via ${weather.provider}`
-                    : "Open-Meteo Live Weather"}
+                    ? `${t.dashboard.liveVia} ${weather.provider}`
+                    : t.dashboard.defaultWeatherSub}
                 </p>
               </div>
             </div>
@@ -355,7 +355,7 @@ export default function Dashboard({
               </div>
 
               <div className="rounded-xl bg-forest-50 border border-emerald-200 px-4 py-3 text-xs sm:text-sm text-forest-900">
-                <span className="font-bold">Farming Advisory: </span>
+                <span className="font-bold">{t.dashboard.farmingAdvisory}: </span>
                 {weather.farming_advice}
               </div>
 
@@ -377,7 +377,7 @@ export default function Dashboard({
                           {day.temp_min_c}° / {day.temp_max_c}°C
                         </div>
                         <div className="text-[11px] text-sky-700 mt-0.5">
-                          Rain: {day.rain_probability_pct ?? 0}%
+                          {t.dashboard.rain}: {day.rain_probability_pct ?? 0}%
                         </div>
                       </div>
                     ))}

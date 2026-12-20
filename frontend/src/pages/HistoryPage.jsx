@@ -13,6 +13,7 @@ import { api, resolveMediaUrl } from "../api";
 import DiseaseDetailSections from "../components/DiseaseDetailSections";
 
 export default function HistoryPage({
+  lang,
   t,
   initialReportId,
   onClearInitialReport,
@@ -52,7 +53,7 @@ export default function HistoryPage({
   const openReport = async (id) => {
     setReportLoading(true);
     try {
-      const detail = await api.getHistoryDetail(id);
+      const detail = await api.getHistoryDetail(id, lang);
       setActiveReport(detail);
     } catch (err) {
       setError(err.message || "Failed to open scan report.");

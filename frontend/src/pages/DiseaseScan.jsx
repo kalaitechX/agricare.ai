@@ -16,7 +16,7 @@ import {
 import { api } from "../api";
 import DiseaseDetailSections from "../components/DiseaseDetailSections";
 
-export default function DiseaseScan({ t, health, onScanSaved, onFindShops }) {
+export default function DiseaseScan({ lang, t, health, onScanSaved, onFindShops }) {
   const [mode, setMode] = useState("upload"); // upload | camera
   const [engine, setEngine] = useState("auto"); // auto | gemini | local
   const [selectedFile, setSelectedFile] = useState(null);
@@ -39,9 +39,12 @@ export default function DiseaseScan({ t, health, onScanSaved, onFindShops }) {
 
   useEffect(() => {
     api
-      .getModelInfo()
+      .getModelInfo(lang)
       .then((info) => setModelInfo(info))
       .catch(() => {});
+  }, [lang]);
+
+  useEffect(() => {
     return () => stopCameraStream();
   }, []);
 
@@ -125,7 +128,7 @@ export default function DiseaseScan({ t, health, onScanSaved, onFindShops }) {
     setModelUnavailableMsg(null);
     setResult(null);
     try {
-      const data = await api.predictLeaf(selectedFile, engine);
+      const data = await api.predictLeaf(selectedFile, engine, lang);
       setResult(data);
       if (onScanSaved) onScanSaved();
     } catch (err) {
@@ -167,28 +170,32 @@ export default function DiseaseScan({ t, health, onScanSaved, onFindShops }) {
 
         <div className="flex flex-col sm:items-end gap-2">
           <div className="flex items-center gap-2">
-            <label className="text-xs font-bold text-slate-600">AI Engine:</label>
+            <label className="text-xs font-bold text-slate-600">
+              {t.scan.aiEngineLabel}:
+            </label>
             <select
               value={engine}
               onChange={(e) => setEngine(e.target.value)}
               className="px-3 py-1.5 rounded-xl border border-emerald-200 bg-emerald-50/50 text-xs font-semibold text-forest-900"
             >
               <option value="auto">
-                Auto ({health?.gemini_configured ? "Gemini Vision Active" : "Local PlantVillage"})
+                {t.scan.autoLabel} (
+                {health?.gemini_configured ? t.scan.geminiActive : t.scan.localActive})
               </option>
               <option value="gemini">
-                Gemini Vision AI (All Crops {health?.gemini_configured ? "✓" : "• Needs Key"})
+                {t.scan.geminiOption}{" "}
+                {health?.gemini_configured ? "✓" : `• ${t.scan.needsKey}`})
               </option>
               <option value="local" disabled={health?.local_model_enabled === false}>
-                Local PlantVillage (38 Classes
-                {health?.local_model_enabled === false ? " • Cloud Disabled" : ""})
+                {t.scan.localOption}
+                {health?.local_model_enabled === false ? ` • ${t.scan.cloudDisabled}` : ""})
               </option>
             </select>
           </div>
           {!health?.gemini_configured && (
             <span className="text-[11px] text-slate-500">
               Add <code className="bg-emerald-50 px-1 rounded">GEMINI_API_KEY</code> in{" "}
-              <code className="bg-emerald-50 px-1 rounded">backend/.env</code> for Rice, Banana, Coconut &amp; Sugarcane
+              <code className="bg-emerald-50 px-1 rounded">backend/.env</code>
             </span>
           )}
         </div>
@@ -311,9 +318,7 @@ export default function DiseaseScan({ t, health, onScanSaved, onFindShops }) {
               {!cameraActive ? (
                 <div className="rounded-2xl bg-emerald-50/50 border border-emerald-200 p-8 text-center space-y-3">
                   <Camera className="w-10 h-10 text-forest-700 mx-auto" />
-                  <p className="text-xs text-slate-600">
-                    Point your camera closely at a single plant leaf in bright daylight.
-                  </p>
+                  <p className="text-xs text-slate-600">{t.scan.cameraPrompt}</p>
                   <button
                     onClick={handleStartCamera}
                     className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-semibold"
@@ -408,12 +413,10 @@ export default function DiseaseScan({ t, health, onScanSaved, onFindShops }) {
                 <Sparkles className="w-8 h-8 text-forest-700" />
               </div>
               <h3 className="text-lg font-bold text-forest-950">
-                Ready for Real-Time Leaf Analysis
+                {t.scan.readyTitle}
               </h3>
               <p className="text-sm text-slate-600 max-w-md mx-auto">
-                Select or capture a leaf photo on the left, then click{" "}
-                <strong>{t.scan.analyzeBtn}</strong> to run real neural network inference and
-                view symptoms, organic care, and prevention guidance.
+                {t.scan.readyBody}
               </p>
             </div>
           )}
@@ -422,9 +425,7 @@ export default function DiseaseScan({ t, health, onScanSaved, onFindShops }) {
             <div className="agri-card p-10 text-center space-y-3">
               <Loader2 className="w-10 h-10 text-forest-700 animate-spin mx-auto" />
               <p className="text-sm font-semibold text-forest-900">{t.scan.analyzing}</p>
-              <p className="text-xs text-slate-500">
-                Running MobileNetV2 PlantVillage classification on FastAPI...
-              </p>
+              <p className="text-xs text-slate-500">{t.scan.runningInference}</p>
             </div>
           )}
 
@@ -464,11 +465,11 @@ export default function DiseaseScan({ t, health, onScanSaved, onFindShops }) {
                     </h3>
                     {result.model_id && (
                       <p className="text-[11px] font-medium text-slate-500">
-                        Analyzed via{" "}
+                        {t.scan.analyzedVia}{" "}
                         <span className="font-semibold text-forest-800">
                           {result.engine === "gemini"
-                            ? `Gemini Vision (${result.model_id})`
-                            : `Local Model (${result.model_id})`}
+                            ? `${t.scan.geminiVisionLabel} (${result.model_id})`
+                            : `${t.scan.localModelLabel} (${result.model_id})`}
                         </span>
                       </p>
                     )}
@@ -583,7 +584,7 @@ export default function DiseaseScan({ t, health, onScanSaved, onFindShops }) {
           <div className="mt-5 pt-5 border-t border-emerald-100 space-y-5">
             <div>
               <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
-                Model Limitations
+                {t.scan.modelLimitationsHeading}
               </h4>
               <ul className="space-y-1.5">
                 {(modelInfo.limitations || []).map((lim, i) => (
@@ -598,7 +599,7 @@ export default function DiseaseScan({ t, health, onScanSaved, onFindShops }) {
             {modelInfo.supported_classes && modelInfo.supported_classes.length > 0 && (
               <div>
                 <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">
-                  Supported Classes ({modelInfo.supported_class_count})
+                  {t.scan.supportedClassesHeading} ({modelInfo.supported_class_count})
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
                   {modelInfo.supported_classes.map((cls, idx) => (
@@ -616,7 +617,7 @@ export default function DiseaseScan({ t, health, onScanSaved, onFindShops }) {
                             : "bg-amber-100 text-amber-800"
                         }`}
                       >
-                        {cls.status}
+                        {cls.status === "healthy" ? t.common.healthy : t.common.diseased}
                       </span>
                     </div>
                   ))}

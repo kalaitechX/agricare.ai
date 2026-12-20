@@ -91,7 +91,7 @@ export default function NearbyShops({ t, shopMedicineContext, onClearMedicineCon
             <Pill className="w-5 h-5 text-forest-700 shrink-0 mt-0.5" />
             <div className="text-xs sm:text-sm text-forest-950">
               <span className="font-bold">
-                Looking for inputs for {shopMedicineContext.crop} —{" "}
+                {t.shops.medicineBannerPrefix} {shopMedicineContext.crop} —{" "}
                 {shopMedicineContext.disease_name}:
               </span>{" "}
               {shopMedicineContext.active_ingredients?.length > 0 ? (
@@ -99,7 +99,7 @@ export default function NearbyShops({ t, shopMedicineContext, onClearMedicineCon
                   {shopMedicineContext.active_ingredients.join(", ")}
                 </span>
               ) : (
-                <span>Organic / bio-control agricultural supplies</span>
+                <span>{t.shops.organicSuppliesFallback}</span>
               )}
             </div>
           </div>
@@ -175,9 +175,7 @@ export default function NearbyShops({ t, shopMedicineContext, onClearMedicineCon
       {loading && (
         <div className="agri-card p-10 text-center space-y-2">
           <Loader2 className="w-8 h-8 text-forest-700 animate-spin mx-auto" />
-          <p className="text-sm text-slate-600">
-            Searching OpenStreetMap for nearby fertilizer &amp; agri supply stores...
-          </p>
+          <p className="text-sm text-slate-600">{t.shops.searchingMsg}</p>
         </div>
       )}
 
@@ -203,11 +201,10 @@ export default function NearbyShops({ t, shopMedicineContext, onClearMedicineCon
         <div className="agri-card p-10 text-center space-y-3">
           <Store className="w-10 h-10 text-emerald-600 mx-auto" />
           <h3 className="text-base font-bold text-forest-950">
-            Locate Real Agricultural Supply Stores on Map
+            {t.shops.emptyTitle}
           </h3>
           <p className="text-sm text-slate-600 max-w-lg mx-auto">
-            Click <strong>{t.shops.useGpsBtn}</strong> or enter your town/district above to
-            plot nearby fertilizer, seed, and crop-care stores on the map and get Google Maps directions.
+            {t.shops.emptyBody}
           </p>
         </div>
       )}
@@ -220,14 +217,14 @@ export default function NearbyShops({ t, shopMedicineContext, onClearMedicineCon
               <div className="flex items-center gap-1.5 text-xs font-bold text-forest-700 uppercase tracking-wide">
                 <MapPin className="w-3.5 h-3.5" />
                 <span>
-                  Search Center ({result.radius_km} km radius • {result.source || "OpenStreetMap"})
+                  {t.shops.searchCenterLabel} ({result.radius_km} km • {result.source || "OpenStreetMap"})
                 </span>
               </div>
               <p className="text-sm font-bold text-forest-950 mt-0.5">
                 {result.location_name}
               </p>
               <p className="text-xs text-slate-500 mt-0.5">
-                Found {result.shops?.length || 0} agricultural supply store(s)
+                {t.shops.foundCountPrefix} {result.shops?.length || 0} {t.shops.foundCountSuffix}
               </p>
             </div>
 
@@ -253,6 +250,7 @@ export default function NearbyShops({ t, shopMedicineContext, onClearMedicineCon
               shops={result.shops || []}
               selectedShopId={selectedShopId}
               onSelectShop={setSelectedShopId}
+              t={t}
             />
           )}
 

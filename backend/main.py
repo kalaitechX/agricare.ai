@@ -26,7 +26,7 @@ from database import (
     init_db,
     save_scan,
 )
-from disease_knowledge import TREATMENT_DISCLAIMER, get_disease_details, list_all_diseases
+from disease_knowledge import get_disclaimer, get_disease_details, list_all_diseases
 from external_apis import fetch_weather, search_nearby_agri_shops
 
 MAX_IMAGE_BYTES = 10 * 1024 * 1024  # 10 MB
@@ -80,16 +80,17 @@ def health_check():
 
 
 @app.get("/api/model-info")
-def model_info():
+def model_info(lang: str = Query(default="en", pattern="^(en|ta)$")):
     if classifier.status == "not_loaded":
         classifier.load_model()
-    return classifier.get_model_info()
+    return classifier.get_model_info(lang=lang)
 
 
 @app.post("/api/predict")
 async def predict_disease(
     file: UploadFile = File(...),
     engine: str = Query(default="auto", pattern="^(auto|gemini|local)$"),
+    lang: str = Query(default="en", pattern="^(en|ta)$"),
 ):
     image_bytes = await file.read()
     if not image_bytes:
@@ -101,7 +102,7 @@ async def predict_disease(
         )
 
     try:
-        result = classifier.predict(image_bytes, engine=engine)
+        result = classifier.predict(image_bytes, engine=engine, lang=lang)
     except InvalidImageError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
     except ModelUnavailableError as exc:
@@ -155,13 +156,21 @@ def list_history(limit: int = Query(default=100, ge=1, le=500)):
 
 
 @app.get("/api/history/{scan_id}")
-def get_history_detail(scan_id: int):
+def get_history_detail(
+    scan_id: int,
+    lang: str = Query(default="en", pattern="^(en|ta)$"),
+):
     scan = get_scan_by_id(scan_id)
     if not scan:
         raise HTTPException(status_code=404, detail="Scan record not found.")
-    details = scan.get("details") or get_disease_details(scan["raw_label"])
+    if scan["raw_label"].startswith("gemini:"):
+        details = scan.get("details") or get_disease_details(scan["raw_label"], lang=lang)
+    else:
+        details = get_disease_details(scan["raw_label"], lang=lang)
     return {
         **scan,
+        "crop": details.get("crop", scan["crop"]),
+        "disease_name": details.get("disease_name", scan["disease_name"]),
         "confidence_pct": round(scan["confidence"] * 100, 2),
         "details": details,
     }
@@ -182,12 +191,12 @@ def remove_all_history():
 
 
 @app.get("/api/diseases")
-def get_diseases():
-    items = list_all_diseases()
+def get_diseases(lang: str = Query(default="en", pattern="^(en|ta)$")):
+    items = list_all_diseases(lang=lang)
     return {
         "diseases": items,
         "count": len(items),
-        "disclaimer": TREATMENT_DISCLAIMER,
+        "disclaimer": get_disclaimer(lang),
     }
 
 

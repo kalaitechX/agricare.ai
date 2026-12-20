@@ -3,7 +3,7 @@ import { AlertTriangle, Loader2, Search, Stethoscope } from "lucide-react";
 import { api } from "../api";
 import DiseaseDetailSections from "../components/DiseaseDetailSections";
 
-export default function TreatmentGuide({ t, onFindShops }) {
+export default function TreatmentGuide({ lang, t, onFindShops }) {
   const [diseases, setDiseases] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -13,16 +13,17 @@ export default function TreatmentGuide({ t, onFindShops }) {
 
   useEffect(() => {
     setLoading(true);
+    setSelectedCrop("ALL");
     api
-      .getDiseases()
+      .getDiseases(lang)
       .then((res) => {
         const list = res.diseases || [];
         setDiseases(list);
-        if (list.length > 0) setActiveId(list[0].id);
+        if (list.length > 0 && !activeId) setActiveId(list[0].id);
       })
       .catch((err) => setError(err.message || "Failed to load disease treatments."))
       .finally(() => setLoading(false));
-  }, []);
+  }, [lang]);
 
   const crops = useMemo(() => {
     const set = new Set(diseases.map((d) => d.crop));
@@ -101,7 +102,7 @@ export default function TreatmentGuide({ t, onFindShops }) {
           <div className="lg:col-span-4 space-y-2.5 max-h-[680px] overflow-y-auto pr-1">
             {filtered.length === 0 ? (
               <div className="agri-card p-6 text-center text-sm text-slate-500">
-                No matching diseases found.
+                {t.treatments.noMatches}
               </div>
             ) : (
               filtered.map((d) => {

@@ -2,7 +2,15 @@ import React, { useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
-export default function ShopMap({ centerLat, centerLon, locationName, shops, selectedShopId, onSelectShop }) {
+export default function ShopMap({
+  centerLat,
+  centerLon,
+  locationName,
+  shops,
+  selectedShopId,
+  onSelectShop,
+  t,
+}) {
   const containerRef = useRef(null);
   const mapRef = useRef(null);
   const markersRef = useRef({});
@@ -97,16 +105,16 @@ export default function ShopMap({ centerLat, centerLon, locationName, shops, sel
     <div className="agri-card overflow-hidden">
       <div className="px-4 py-2.5 bg-emerald-50/70 border-b border-emerald-100 flex flex-wrap items-center justify-between gap-2 text-xs">
         <span className="font-bold text-forest-900">
-          Interactive OpenStreetMap ({shops?.length || 0} shops pinned)
+          {t.shops.mapHeader} ({shops?.length || 0} {t.shops.shopsPinned})
         </span>
         <div className="flex items-center gap-4 text-slate-600">
           <span className="inline-flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-sky-600 inline-block" />
-            Search Center
+            {t.shops.mapCenterLegend}
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-forest-700 inline-block" />
-            Agri / Fertilizer Shop
+            {t.shops.mapShopLegend}
           </span>
         </div>
       </div>

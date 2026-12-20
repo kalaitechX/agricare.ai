@@ -3,7 +3,6 @@ import {
   BookOpen,
   Calculator,
   Camera,
-  Download,
   History,
   Languages,
   LayoutDashboard,
@@ -44,49 +43,22 @@ export default function Layout({
   children,
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [installPrompt, setInstallPrompt] = useState(null);
-  const [isInstalled, setIsInstalled] = useState(() =>
-    typeof window !== "undefined" &&
-    (window.matchMedia("(display-mode: standalone)").matches ||
-      window.navigator.standalone === true)
-  );
   const [isOffline, setIsOffline] = useState(() =>
     typeof navigator !== "undefined" ? !navigator.onLine : false
   );
 
   useEffect(() => {
-    const onBeforeInstall = (e) => {
-      e.preventDefault();
-      setInstallPrompt(e);
-    };
-    const onAppInstalled = () => {
-      setIsInstalled(true);
-      setInstallPrompt(null);
-    };
     const onOnline = () => setIsOffline(false);
     const onOffline = () => setIsOffline(true);
 
-    window.addEventListener("beforeinstallprompt", onBeforeInstall);
-    window.addEventListener("appinstalled", onAppInstalled);
     window.addEventListener("online", onOnline);
     window.addEventListener("offline", onOffline);
 
     return () => {
-      window.removeEventListener("beforeinstallprompt", onBeforeInstall);
-      window.removeEventListener("appinstalled", onAppInstalled);
       window.removeEventListener("online", onOnline);
       window.removeEventListener("offline", onOffline);
     };
   }, []);
-
-  const handleInstallClick = async () => {
-    if (!installPrompt) return;
-    installPrompt.prompt();
-    const choice = await installPrompt.userChoice;
-    if (choice.outcome === "accepted") {
-      setInstallPrompt(null);
-    }
-  };
 
   const handleSelect = (id) => {
     onTabChange(id);
@@ -183,16 +155,6 @@ export default function Layout({
             </button>
           );
         })}
-
-        {installPrompt && !isInstalled && (
-          <button
-            onClick={handleInstallClick}
-            className="w-full mt-3 flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-forest-950 text-sm font-bold shadow-md transition-all"
-          >
-            <Download className="w-5 h-5 shrink-0" />
-            <span>{lang === "ta" ? "ஆப் நிறுவு (PWA)" : "Install Mobile / Desktop App"}</span>
-          </button>
-        )}
       </nav>
 
       {/* Bottom info card */}
@@ -202,14 +164,18 @@ export default function Layout({
             <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
             <span>
               {health?.gemini_configured
-                ? "Gemini Vision + PlantVillage"
+                ? lang === "ta"
+                  ? "ஜெமினி AI + பிளான்ட்வில்லேஜ்"
+                  : "Gemini Vision + PlantVillage"
+                : lang === "ta"
+                ? "பிளான்ட்வில்லேஜ் AI"
                 : "PlantVillage Vision AI"}
             </span>
           </div>
           <p className="text-[11px] leading-relaxed text-emerald-100/70">
             {lang === "ta"
-              ? "மொபைல் & கணினியில் PWA ஆப் போல பயன்படுத்தலாம்."
-              : "Installable PWA for mobile phones, tablets, and desktop browsers."}
+              ? "விவசாயிகளுக்கான துல்லிய பயிர் நோய் கண்டறிதல் & வழிகாட்டி."
+              : "Precision crop pathology diagnostics and smart farming care."}
           </p>
         </div>
       </div>
@@ -260,18 +226,6 @@ export default function Layout({
             <div className="flex items-center gap-2 sm:gap-3 shrink-0">
               <div className="hidden md:block">{renderStatusBadge()}</div>
 
-              {installPrompt && !isInstalled && (
-                <button
-                  onClick={handleInstallClick}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-forest-900 text-xs sm:text-sm font-bold transition-colors"
-                >
-                  <Download className="w-4 h-4" />
-                  <span className="hidden sm:inline">
-                    {lang === "ta" ? "நிறுவு" : "Install App"}
-                  </span>
-                </button>
-              )}
-
               <button
                 onClick={onToggleLang}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100 text-forest-800 text-xs sm:text-sm font-semibold transition-colors"
@@ -297,9 +251,7 @@ export default function Layout({
         {isOffline && (
           <div className="bg-amber-50 border-b border-amber-200 px-4 py-2 text-xs text-amber-900 flex items-center justify-center gap-2">
             <WifiOff className="w-4 h-4 text-amber-600 shrink-0" />
-            <span>
-              You are offline. Knowledge Hub and Farmer Tools remain available; live weather, shops, and cloud AI require internet.
-            </span>
+            <span>{t.common.offlineNotice}</span>
           </div>
         )}
 

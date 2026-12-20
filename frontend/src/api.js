@@ -29,21 +29,27 @@ export function resolveMediaUrl(path) {
 
 export const api = {
   getHealth: () => request("/api/health"),
-  getModelInfo: () => request("/api/model-info"),
+  getModelInfo: (lang = "en") =>
+    request(`/api/model-info?lang=${encodeURIComponent(lang)}`),
   getStats: () => request("/api/stats"),
   getHistory: (limit = 100) => request(`/api/history?limit=${limit}`),
-  getHistoryDetail: (id) => request(`/api/history/${id}`),
+  getHistoryDetail: (id, lang = "en") =>
+    request(`/api/history/${id}?lang=${encodeURIComponent(lang)}`),
   deleteHistoryItem: (id) =>
     request(`/api/history/${id}`, { method: "DELETE" }),
   clearHistory: () => request("/api/history", { method: "DELETE" }),
-  getDiseases: () => request("/api/diseases"),
-  predictLeaf: (file, engine = "auto") => {
+  getDiseases: (lang = "en") =>
+    request(`/api/diseases?lang=${encodeURIComponent(lang)}`),
+  predictLeaf: (file, engine = "auto", lang = "en") => {
     const formData = new FormData();
     formData.append("file", file);
-    return request(`/api/predict?engine=${encodeURIComponent(engine)}`, {
-      method: "POST",
-      body: formData,
-    });
+    return request(
+      `/api/predict?engine=${encodeURIComponent(engine)}&lang=${encodeURIComponent(lang)}`,
+      {
+        method: "POST",
+        body: formData,
+      }
+    );
   },
   getWeather: ({ lat, lon, location } = {}) => {
     const params = new URLSearchParams();
