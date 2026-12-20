@@ -240,9 +240,19 @@ async def get_nearby_shops(
 FRONTEND_DIST_DIR = Path(__file__).resolve().parent.parent / "frontend" / "dist"
 FRONTEND_ASSETS_DIR = FRONTEND_DIST_DIR / "assets"
 FRONTEND_ICONS_DIR = FRONTEND_DIST_DIR / "icons"
+FRONTEND_HUB_IMAGES_DIR = FRONTEND_DIST_DIR / "images" / "hub"
 
 if FRONTEND_ASSETS_DIR.exists():
     app.mount("/assets", StaticFiles(directory=str(FRONTEND_ASSETS_DIR)), name="assets")
+
+
+@app.get("/images/hub/{image_name}")
+def serve_hub_image(image_name: str):
+    safe_name = Path(image_name).name
+    image_file = FRONTEND_HUB_IMAGES_DIR / safe_name
+    if image_file.exists() and image_file.is_file():
+        return FileResponse(str(image_file), media_type="image/jpeg")
+    raise HTTPException(status_code=404, detail="Image not found.")
 
 
 @app.get("/icons/{icon_name}")

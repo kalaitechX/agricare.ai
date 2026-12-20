@@ -18,8 +18,7 @@ export const KNOWLEDGE_ARTICLES = [
     id: "rice-sri-cultivation",
     categoryId: "rice",
     readTime: "5 min",
-    image:
-      "https://images.unsplash.com/photo-1536617621572-1d5f1e6269a0?auto=format&fit=crop&w=900&q=80",
+    image: "/images/hub/rice.jpg",
     title: {
       en: "High-Yield Rice Cultivation & SRI Best Practices",
       ta: "அதிக மகசூல் நெல் சாகுபடி மற்றும் ஒற்றை நாற்று நடவு முறை",
@@ -44,8 +43,7 @@ export const KNOWLEDGE_ARTICLES = [
     id: "banana-sucker-nutrition",
     categoryId: "banana",
     readTime: "5 min",
-    image:
-      "https://images.unsplash.com/photo-1603833665858-e61d17a86224?auto=format&fit=crop&w=900&q=80",
+    image: "/images/hub/banana.jpg",
     title: {
       en: "Banana Cultivation: Tissue Culture, Bunch Care & Wilt Guard",
       ta: "வாழை சாகுபடி: திசு வளர்ப்பு கன்றுகள், தார் பராமரிப்பு & வாடல் நோய் தடுப்பு",
@@ -70,8 +68,7 @@ export const KNOWLEDGE_ARTICLES = [
     id: "tomato-staking-blight",
     categoryId: "tomato",
     readTime: "4 min",
-    image:
-      "https://images.unsplash.com/photo-1592841200221-a6898f307baa?auto=format&fit=crop&w=900&q=80",
+    image: "/images/hub/tomato.jpg",
     title: {
       en: "Tomato Cultivation: Staking, Pruning & Blight Prevention",
       ta: "தக்காளி சாகுபடி: கொடி கட்டுதல், கவாத்து & கருகல் நோய் தடுப்பு",
@@ -95,8 +92,7 @@ export const KNOWLEDGE_ARTICLES = [
     id: "coconut-basin-management",
     categoryId: "coconut",
     readTime: "5 min",
-    image:
-      "https://images.unsplash.com/photo-1551884831-bbf3cdc6469e?auto=format&fit=crop&w=900&q=80",
+    image: "/images/hub/coconut.jpg",
     title: {
       en: "Coconut Farming: Basin Mulching, Micronutrients & Pest Watch",
       ta: "தென்னை சாகுபடி: வட்டப் பாத்தி மூடாக்கு, நுண்ணூட்டம் & காண்டாமிருக வண்டு தடுப்பு",
@@ -120,8 +116,7 @@ export const KNOWLEDGE_ARTICLES = [
     id: "sugarcane-pit-drip",
     categoryId: "sugarcane",
     readTime: "5 min",
-    image:
-      "https://images.unsplash.com/photo-1597916829826-02e5bb4a54e0?auto=format&fit=crop&w=900&q=80",
+    image: "/images/hub/sugarcane.jpg",
     title: {
       en: "Sugarcane Cultivation: SSI Method, Trash Mulching & Earthing-Up",
       ta: "கரும்பு சாகுபடி: ஒற்றை பரு நாற்று (SSI), தோகை மூடாக்கு & மண் அணைத்தல்",
@@ -145,8 +140,7 @@ export const KNOWLEDGE_ARTICLES = [
     id: "vegetable-raised-beds",
     categoryId: "vegetables",
     readTime: "4 min",
-    image:
-      "https://images.unsplash.com/photo-1464226184884-fa280b87c399?auto=format&fit=crop&w=900&q=80",
+    image: "/images/hub/vegetables.jpg",
     title: {
       en: "Profitable Vegetable Farming: Staggered Planting & Nursery Care",
       ta: "லாபகரமான காய்கறி சாகுபடி: கட்டம் கட்டமாக நடவு & நாற்றங்கால் பராமரிப்பு",
@@ -170,8 +164,7 @@ export const KNOWLEDGE_ARTICLES = [
     id: "soil-health-organic-carbon",
     categoryId: "soil",
     readTime: "5 min",
-    image:
-      "https://images.unsplash.com/photo-1464226184884-fa280b87c399?auto=format&fit=crop&w=900&q=80",
+    image: "/images/hub/soil.jpg",
     title: {
       en: "Soil Management: Testing, pH Balance & Green Manuring",
       ta: "மண் மேலாண்மை: மண் பரிசோதனை, கார-அமில சமநிலை & பசுந்தாள் உரம்",
@@ -195,8 +188,7 @@ export const KNOWLEDGE_ARTICLES = [
     id: "organic-compost-bioinputs",
     categoryId: "organic",
     readTime: "5 min",
-    image:
-      "https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=900&q=80",
+    image: "/images/hub/organic.jpg",
     title: {
       en: "Organic Farming: Composting, Panchagavya & Bio-Control",
       ta: "இயற்கை விவசாயம்: மண்புழு உரம், பஞ்சகவ்யா & உயிரியல் பூச்சி கட்டுப்பாடு",
@@ -220,8 +212,7 @@ export const KNOWLEDGE_ARTICLES = [
     id: "irrigation-drip-scheduling",
     categoryId: "irrigation",
     readTime: "4 min",
-    image:
-      "https://images.unsplash.com/photo-1563514227147-6d2ff665a6a0?auto=format&fit=crop&w=900&q=80",
+    image: "/images/hub/irrigation.jpg",
     title: {
       en: "Smart Irrigation: Drip Systems, Fertigation & Moisture Checks",
       ta: "நவீன நீர்ப்பாசனம்: சொட்டு நீர், உரப்பாசனம் & மண் ஈரப்பதம் பரிசோதனை",
@@ -245,8 +236,7 @@ export const KNOWLEDGE_ARTICLES = [
     id: "fertilizer-4r-nutrient",
     categoryId: "fertilizer",
     readTime: "4 min",
-    image:
-      "https://images.unsplash.com/photo-1625246333195-78d9c38ad449?auto=format&fit=crop&w=900&q=80",
+    image: "/images/hub/fertilizer.jpg",
     title: {
       en: "Balanced Fertilizer Management: The 4R Nutrient Principle",
       ta: "சமச்சீர் உர மேலாண்மை: சரியான உரம், அளவு, நேரம் & இடம்",
@@ -270,8 +260,7 @@ export const KNOWLEDGE_ARTICLES = [
     id: "pest-ipm-scouting",
     categoryId: "pest",
     readTime: "5 min",
-    image:
-      "https://images.unsplash.com/photo-1574943320219-553eb213f72d?auto=format&fit=crop&w=900&q=80",
+    image: "/images/hub/pest.jpg",
     title: {
       en: "Integrated Pest Management (IPM): Traps, Scouting & Thresholds",
       ta: "ஒருங்கிணைந்த பூச்சி மேலாண்மை: பொறிகள், வயல் கண்காணிப்பு & பொருளாதார சேத நிலை",
@@ -295,8 +284,7 @@ export const KNOWLEDGE_ARTICLES = [
     id: "disease-prevention-hygiene",
     categoryId: "disease",
     readTime: "5 min",
-    image:
-      "https://images.unsplash.com/photo-1523348837708-15d4a09cfac2?auto=format&fit=crop&w=900&q=80",
+    image: "/images/hub/disease.jpg",
     title: {
       en: "Crop Disease Prevention: Clean Seed, Airflow & Rotation",
       ta: "பயிர் நோய் தடுப்பு: தரமான விதை, காற்றோட்டம் & வயல் சுகாதாரம்",
